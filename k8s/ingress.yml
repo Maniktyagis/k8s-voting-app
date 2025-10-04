@@ -1,0 +1,26 @@
+kind: Ingress
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: votingapp-ingress
+  namespace: votingapp
+  annotations:
+    nginx.ingress.k8s.io/rewrite-target: /
+spec:
+  rules:
+  - host: localhost
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend-ser
+            port:
+              number: 80
+      - path: /result
+        pathType: Prefix
+        backend:
+          service: 
+            name: result-ser
+            port:
+              number: 81

@@ -1,0 +1,42 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: votingapp-frontend
+  namespace: votingapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: votingapp-front
+  template:
+    metadata:
+      name: votingapp-pod
+      labels:
+        app: votingapp-front
+    spec:
+      containers:
+      - name: frontend-cont
+        image: maniktyagis/votingapp-frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: FLASK_ENV
+          value: development
+        - name: REDIS
+          value: redis:6379
+
+---
+
+kind: Service
+apiVersion: v1
+metadata:
+  name: frontend-ser
+  namespace: votingapp
+spec:
+  selector:
+    app: votingapp-front
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: ClusterIP

@@ -1,0 +1,28 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: worker-deployment
+  namespace: votingapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: votingapp-worker
+  template:
+    metadata:
+      name: worker-pod
+      labels:
+        app: votingapp-worker
+    spec:
+      containers:
+      - name: worker-cont
+        image: maniktyagis/votingapp-worker:latest
+        # env:
+        # - name: ConnectionStrings__DefaultConnection
+        #   value: "Server=postgres;Username=postgres;Password=postgres;Database=devops;"
+        # - name: DB_CONNECTION_STRING  
+        #   value: "Server=postgres;Username=postgres;Password=postgres;Database=devops;"
+        # - name: POSTGRES_CONNECTION
+        #   value: "Server=postgres;Username=postgres;Password=postgres;Database=devops;"
+
+

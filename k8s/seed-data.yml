@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: voting-app-setup
+  namespace: votingapp
+spec:
+  template:
+    spec:
+      initContainers:
+      # First: Setup database tables
+      - name: db-setup
+        image: postgres:15-alpine
+        command: 
+        - /bin/sh
+        - -c
+        - |
+          echo "Setting up database tables..."
+          PGPASSWORD=postgres psql -h postgres -U postgres -d devops -c "
+          CREATE TABLE IF NOT EXISTS votes (
+            id VARCHAR(255) NOT NULL UNIQUE,
+            vote VARCHAR(255) NOT NULL,
+            PRIMARY KEY (id)
+          );"
+          echo "Database setup completed!"
+        env:
+        - name: PGPASSWORD
+          value: "postgres"
+      
+      # Second: Run load testing with line ending fix
+      containers:
+      - name: load-test
+        image: maniktyagis/seed-data:latest
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          echo "Converting Windows line endings to Linux..."
+          sed -i 's/\r$//' /seed/generate-votes.sh
+          sed -i 's/\r$//' /seed/make-data.py
+          
+          echo "Making scripts executable..."
+          chmod +x /seed/generate-votes.sh
+          
+          echo "Checking file contents..."
+          cat /seed/generate-votes.sh
+          
+          echo "Creating POST data files..."
+          python /seed/make-data.py
+          
+          echo "Running load test..."
+          /seed/generate-votes.sh
+          
+          echo "Load test completed!"
+        
+      restartPolicy: Never
+  backoffLimit: 2

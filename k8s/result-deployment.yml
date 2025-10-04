@@ -1,0 +1,47 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: result-deployment
+  namespace: votingapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: votingapp-result
+  template:
+    metadata:
+      name: result-pod
+      labels:
+        app: votingapp-result
+    spec:
+      containers:
+      - name: result-cont
+        image: maniktyagis/votingapp-backend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: DB_HOST
+          value: postgres
+        - name: DB_USER
+          value: postgres
+        - name: DB_PASSWORD
+          value: postgres
+        - name: DB_PORT
+          value: "5432"
+        - name: PORT
+          value: "80"
+        
+---
+
+kind: Service
+apiVersion: v1
+metadata:
+  name: result-ser
+  namespace: votingapp
+spec:
+  selector:
+    app: votingapp-result
+  ports:
+  - protocol: TCP
+    port: 81
+    targetPort: 80
